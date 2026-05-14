@@ -1,0 +1,460 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+    <title>极简时钟 | 个人主页</title>
+    <!-- Font Awesome 6 (免费图标库，用于月亮/太阳图标和社交媒体) -->
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0-beta3/css/all.min.css">
+    <style>
+        /* CSS 变量定义主题色 */
+        :root {
+            --bg-gradient-start: #f9fafb;
+            --bg-gradient-end: #eef2f5;
+            --card-bg: rgba(255, 255, 255, 0.96);
+            --text-primary: #1e293b;
+            --text-secondary: #475569;
+            --accent-color: #3b82f6;
+            --accent-hover: #2563eb;
+            --border-color: #e2e8f0;
+            --shadow-sm: 0 10px 25px -5px rgba(0, 0, 0, 0.05), 0 8px 10px -6px rgba(0, 0, 0, 0.02);
+            --shadow-md: 0 20px 25px -12px rgba(0, 0, 0, 0.1);
+            --clock-shadow: 0 25px 40px -12px rgba(0, 0, 0, 0.15);
+            --btn-toggle-bg: #ffffff;
+            --btn-toggle-border: #cbd5e1;
+            --icon-color: #f59e0b;
+            --transition-time: 0.3s;
+        }
+
+        body.dark {
+            --bg-gradient-start: #0f172a;
+            --bg-gradient-end: #1e293b;
+            --card-bg: #1e293b;
+            --text-primary: #f1f5f9;
+            --text-secondary: #cbd5e6;
+            --accent-color: #60a5fa;
+            --accent-hover: #3b82f6;
+            --border-color: #334155;
+            --shadow-sm: 0 10px 25px -5px rgba(0, 0, 0, 0.3);
+            --shadow-md: 0 20px 25px -12px rgba(0, 0, 0, 0.4);
+            --clock-shadow: 0 25px 40px -12px rgba(0, 0, 0, 0.5);
+            --btn-toggle-bg: #334155;
+            --btn-toggle-border: #475569;
+            --icon-color: #fbbf24;
+        }
+
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+            transition: background-color var(--transition-time) ease, 
+                        border-color var(--transition-time) ease,
+                        box-shadow var(--transition-time) ease,
+                        color var(--transition-time) ease;
+        }
+
+        body {
+            font-family: 'Inter', system-ui, -apple-system, 'Segoe UI', Roboto, 'Helvetica Neue', sans-serif;
+            min-height: 100vh;
+            background: linear-gradient(135deg, var(--bg-gradient-start), var(--bg-gradient-end));
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            padding: 24px;
+        }
+
+        /* 主容器 */
+        .container {
+            width: 100%;
+            max-width: 800px;
+            margin: 0 auto;
+        }
+
+        /* 卡片设计 */
+        .card {
+            background: var(--card-bg);
+            backdrop-filter: blur(2px);
+            border-radius: 2.5rem;
+            box-shadow: var(--shadow-md);
+            padding: 2rem 2rem 2.5rem;
+            border: 1px solid var(--border-color);
+            transition: transform 0.2s ease;
+        }
+
+        .card:hover {
+            transform: translateY(-4px);
+        }
+
+        /* 头部：主题切换按钮区域 */
+        .theme-header {
+            display: flex;
+            justify-content: flex-end;
+            align-items: center;
+            margin-bottom: 1.5rem;
+        }
+
+        .mode-toggle {
+            background: var(--btn-toggle-bg);
+            border: 1px solid var(--btn-toggle-border);
+            border-radius: 3rem;
+            padding: 0.6rem 1.2rem;
+            font-size: 1rem;
+            font-weight: 500;
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            cursor: pointer;
+            color: var(--text-primary);
+            transition: all 0.2s;
+            box-shadow: var(--shadow-sm);
+        }
+
+        .mode-toggle:hover {
+            transform: scale(0.96);
+            background: var(--accent-color);
+            color: white;
+            border-color: var(--accent-color);
+        }
+
+        .mode-toggle i {
+            font-size: 1.2rem;
+            color: var(--icon-color);
+        }
+
+        /* 时钟区域 */
+        .clock-wrapper {
+            text-align: center;
+            margin: 2rem 0 1.8rem;
+            padding: 1.5rem 1rem;
+            background: rgba(0, 0, 0, 0.02);
+            border-radius: 2rem;
+            box-shadow: var(--clock-shadow);
+            border: 1px solid var(--border-color);
+        }
+
+        .time {
+            font-size: 5.2rem;
+            font-weight: 700;
+            letter-spacing: 4px;
+            font-family: 'JetBrains Mono', 'Fira Mono', monospace;
+            color: var(--text-primary);
+            line-height: 1.2;
+            text-shadow: 0 2px 5px rgba(0, 0, 0, 0.05);
+        }
+
+        .date {
+            font-size: 1.3rem;
+            margin-top: 0.75rem;
+            font-weight: 500;
+            color: var(--text-secondary);
+            letter-spacing: 1px;
+        }
+
+        /* 个人信息区域 */
+        .profile {
+            text-align: center;
+            margin: 2rem 0 1.5rem;
+        }
+
+        .avatar {
+            width: 110px;
+            height: 110px;
+            background: linear-gradient(145deg, var(--accent-color), #7c3aed);
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            margin: 0 auto 1rem;
+            box-shadow: 0 12px 22px -8px rgba(0, 0, 0, 0.2);
+            border: 3px solid var(--card-bg);
+        }
+
+        .avatar i {
+            font-size: 4rem;
+            color: white;
+            filter: drop-shadow(0 2px 4px rgba(0,0,0,0.2));
+        }
+
+        .name {
+            font-size: 2rem;
+            font-weight: 700;
+            color: var(--text-primary);
+            margin-bottom: 0.25rem;
+        }
+
+        .bio {
+            font-size: 1rem;
+            color: var(--text-secondary);
+            max-width: 450px;
+            margin: 0.5rem auto 0;
+            line-height: 1.5;
+        }
+
+        /* 技能标签 / 兴趣 */
+        .interests {
+            display: flex;
+            flex-wrap: wrap;
+            justify-content: center;
+            gap: 0.75rem;
+            margin: 2rem 0 1.5rem;
+        }
+
+        .tag {
+            background: var(--bg-gradient-start);
+            border: 1px solid var(--border-color);
+            padding: 0.5rem 1.2rem;
+            border-radius: 40px;
+            font-size: 0.85rem;
+            font-weight: 500;
+            color: var(--text-secondary);
+            transition: all 0.2s;
+        }
+
+        .tag:hover {
+            background: var(--accent-color);
+            color: white;
+            border-color: var(--accent-color);
+            transform: translateY(-2px);
+        }
+
+        /* 社交链接 */
+        .social-links {
+            display: flex;
+            justify-content: center;
+            gap: 1.5rem;
+            margin-top: 1.8rem;
+            flex-wrap: wrap;
+        }
+
+        .social-icon {
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            background: var(--btn-toggle-bg);
+            border-radius: 3rem;
+            width: 44px;
+            height: 44px;
+            font-size: 1.5rem;
+            color: var(--text-secondary);
+            border: 1px solid var(--border-color);
+            transition: 0.2s;
+            text-decoration: none;
+        }
+
+        .social-icon:hover {
+            background: var(--accent-color);
+            color: white;
+            transform: translateY(-5px);
+            border-color: var(--accent-color);
+        }
+
+        /* 页脚 */
+        .footer-note {
+            text-align: center;
+            margin-top: 2rem;
+            font-size: 0.8rem;
+            color: var(--text-secondary);
+            opacity: 0.7;
+        }
+
+        /* 响应式 */
+        @media (max-width: 550px) {
+            .card {
+                padding: 1.5rem;
+            }
+            .time {
+                font-size: 3.2rem;
+                letter-spacing: 2px;
+            }
+            .date {
+                font-size: 1rem;
+            }
+            .name {
+                font-size: 1.6rem;
+            }
+            .avatar {
+                width: 85px;
+                height: 85px;
+            }
+            .avatar i {
+                font-size: 3rem;
+            }
+        }
+    </style>
+</head>
+<body>
+<div class="container">
+    <div class="card">
+        <!-- 头部切换按钮 -->
+        <div class="theme-header">
+            <button class="mode-toggle" id="themeToggleBtn" aria-label="切换夜间模式">
+                <i id="themeIcon" class="fas fa-moon"></i>
+                <span id="themeText">夜间模式</span>
+            </button>
+        </div>
+
+        <!-- 实时时钟区域 -->
+        <div class="clock-wrapper">
+            <div class="time" id="liveClock">--:--:--</div>
+            <div class="date" id="liveDate">----年--月--日 星期-</div>
+        </div>
+
+        <!-- 个人简介区 -->
+        <div class="profile">
+            <div class="avatar">
+                <i class="fas fa-user-astronaut"></i>
+            </div>
+            <div class="name">林一晨</div>
+            <div class="bio">✨ 前端工程师 · 热爱创造优雅的数字体验<br> 保持好奇，昼夜编码，探索设计与技术的交点</div>
+        </div>
+
+        <!-- 兴趣/技能标签 -->
+        <div class="interests">
+            <span class="tag">React / Vue</span>
+            <span class="tag">UI/UX 设计</span>
+            <span class="tag">Tailwind CSS</span>
+            <span class="tag">Node.js</span>
+            <span class="tag">摄影爱好者</span>
+            <span class="tag">独立博客</span>
+        </div>
+
+        <!-- 社交链接 (示例，可替换为真实链接) -->
+        <div class="social-links">
+            <a href="#" class="social-icon" aria-label="GitHub"><i class="fab fa-github"></i></a>
+            <a href="#" class="social-icon" aria-label="小红书"><i class="fab fa-xiaohongshu"></i></a>
+            <a href="#" class="social-icon" aria-label="微博"><i class="fab fa-weibo"></i></a>
+            <a href="#" class="social-icon" aria-label="邮箱"><i class="fas fa-envelope"></i></a>
+        </div>
+        <div class="footer-note">
+            🌙 点击按钮切换日夜模式 · 每一刻都随光而变
+        </div>
+    </div>
+</div>
+
+<script>
+    (function() {
+        // ---------------- 实时时钟模块 ----------------
+        function updateClock() {
+            const now = new Date();
+
+            // 获取时间 (24小时制，补零)
+            let hours = now.getHours();
+            const minutes = String(now.getMinutes()).padStart(2, '0');
+            const seconds = String(now.getSeconds()).padStart(2, '0');
+            // 小时也补零
+            const hoursStr = String(hours).padStart(2, '0');
+            const timeString = `${hoursStr}:${minutes}:${seconds}`;
+
+            // 日期格式化
+            const year = now.getFullYear();
+            const month = String(now.getMonth() + 1).padStart(2, '0');
+            const day = String(now.getDate()).padStart(2, '0');
+            const weekdays = ['星期日', '星期一', '星期二', '星期三', '星期四', '星期五', '星期六'];
+            const weekday = weekdays[now.getDay()];
+            const dateString = `${year}年${month}月${day}日 ${weekday}`;
+
+            // 更新DOM
+            const clockElement = document.getElementById('liveClock');
+            const dateElement = document.getElementById('liveDate');
+            if (clockElement) clockElement.textContent = timeString;
+            if (dateElement) dateElement.textContent = dateString;
+        }
+
+        // 立即调用一次，避免空白，然后每秒更新
+        updateClock();
+        const timerInterval = setInterval(updateClock, 1000);
+
+        // ---------------- 夜间模式切换模块 ----------------
+        // 获取body元素及相关组件
+        const body = document.body;
+        const toggleBtn = document.getElementById('themeToggleBtn');
+        const themeIcon = document.getElementById('themeIcon');
+        const themeText = document.getElementById('themeText');
+
+        // 检查本地存储中是否有主题偏好，若无则根据系统偏好决定 (可选)
+        const storedTheme = localStorage.getItem('themeMode');
+        // 系统偏好检测（深色模式）
+        const prefersDark = window.matchMedia && window.matchMedia('(prefers-color-scheme: dark)').matches;
+
+        // 初始化主题
+        function initTheme() {
+            if (storedTheme === 'dark') {
+                body.classList.add('dark');
+                updateToggleUI(true);
+            } else if (storedTheme === 'light') {
+                body.classList.remove('dark');
+                updateToggleUI(false);
+            } else {
+                // 如果本地无记录，跟随系统
+                if (prefersDark) {
+                    body.classList.add('dark');
+                    updateToggleUI(true);
+                    localStorage.setItem('themeMode', 'dark');
+                } else {
+                    body.classList.remove('dark');
+                    updateToggleUI(false);
+                    localStorage.setItem('themeMode', 'light');
+                }
+            }
+        }
+
+        // 更新按钮的文字和图标 (isDark: 当前是否为夜间模式)
+        function updateToggleUI(isDark) {
+            if (isDark) {
+                themeIcon.className = 'fas fa-sun';
+                themeText.textContent = '日间模式';
+            } else {
+                themeIcon.className = 'fas fa-moon';
+                themeText.textContent = '夜间模式';
+            }
+        }
+
+        // 切换模式函数
+        function toggleTheme() {
+            const isDark = body.classList.contains('dark');
+            if (isDark) {
+                // 切换到日间模式
+                body.classList.remove('dark');
+                localStorage.setItem('themeMode', 'light');
+                updateToggleUI(false);
+            } else {
+                // 切换到夜间模式
+                body.classList.add('dark');
+                localStorage.setItem('themeMode', 'dark');
+                updateToggleUI(true);
+            }
+        }
+
+        // 绑定按钮事件
+        if (toggleBtn) {
+            toggleBtn.addEventListener('click', toggleTheme);
+        }
+
+        // 监听系统主题变化 (可选，实现实时跟随)
+        window.matchMedia('(prefers-color-scheme: dark)').addEventListener('change', (e) => {
+            // 如果用户没有手动设置过，则跟随系统；但若已经设置过主题，以用户设置为优先
+            const manualMode = localStorage.getItem('themeMode');
+            if (!manualMode) {
+                if (e.matches) {
+                    body.classList.add('dark');
+                    updateToggleUI(true);
+                } else {
+                    body.classList.remove('dark');
+                    updateToggleUI(false);
+                }
+                localStorage.setItem('themeMode', e.matches ? 'dark' : 'light');
+            }
+        });
+
+        // 启动初始化
+        initTheme();
+
+        // 可选: 页面关闭时不需要清理计时器，但为了优雅，可以保留。但页面关闭自动释放无需担心。
+        // 为满足完美主义，在页面卸载时清除setInterval (但不是必须)
+        window.addEventListener('beforeunload', () => {
+            if (timerInterval) clearInterval(timerInterval);
+        });
+    })();
+</script>
+</body>
+</html>
